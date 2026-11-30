@@ -151,7 +151,7 @@ func EvaluateAdvanced(v *Verdict, points []Point, th Thresholds) {
 	ind := Indicator{Key: "worker_cpu", Label: "CPU du worker", Reliable: true, Level: OK, Why: fr("sous %.0f %% sur tous les paliers", th.WorkerCPUWarnPct)}
 	if cpuBad > 0 {
 		ind.Level = Warning
-		ind.Why = fr("au-delà de %.0f %% sur %s : résultat limité par l'appliance, passer la VM à 4 vCPU", th.WorkerCPUWarnPct, strings.Join(cpuSteps, ", "))
+		ind.Why = fr("au-delà de %.0f %% sur %s : résultat limité par l'appliance, ajouter des vCPU à la VM", th.WorkerCPUWarnPct, strings.Join(cpuSteps, ", "))
 	}
 	add(ind)
 }

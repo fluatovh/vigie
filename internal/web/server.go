@@ -17,6 +17,7 @@ import (
 	"vigie/internal/report"
 	"vigie/internal/results"
 	"vigie/internal/sysconf"
+	"vigie/internal/sysres"
 	"vigie/internal/testdisk"
 	"vigie/internal/vsphere"
 )
@@ -52,6 +53,7 @@ type Server struct {
 	mux      *http.ServeMux
 	info     Info
 	now      func() time.Time
+	res      func() sysres.Info // ressources de l'appliance (remplaçable en test)
 	auth     Verifier
 	vs       *vsphere.Manager
 	settings *Settings
@@ -75,7 +77,7 @@ type Server struct {
 
 // New construit le handler HTTP racine.
 func New(info Info, deps Deps) http.Handler {
-	s := &Server{mux: http.NewServeMux(), info: info, now: time.Now, auth: deps.Auth, vs: deps.VSphere, settings: deps.Settings, testdisk: deps.TestDisk, jobs: deps.Jobs, tokens: deps.Tokens, sess: newSessions(), tlsFP: deps.TLSFingerprint,
+	s := &Server{mux: http.NewServeMux(), info: info, now: time.Now, res: sysres.Read, auth: deps.Auth, vs: deps.VSphere, settings: deps.Settings, testdisk: deps.TestDisk, jobs: deps.Jobs, tokens: deps.Tokens, sess: newSessions(), tlsFP: deps.TLSFingerprint,
 		netMon: deps.NetMonitor, peers: deps.Peers, iperf: &netdiag.Server{}, sys: deps.SysConf}
 	if s.netMon == nil {
 		s.netMon = netdiag.NewMonitor(nil)
@@ -152,6 +154,7 @@ func New(info Info, deps Deps) http.Handler {
 	api.HandleFunc("PUT /api/branding", s.brandingPut)
 	api.HandleFunc("GET /api/about", s.about)
 	api.HandleFunc("GET /api/console", s.consoleInfo)
+	api.HandleFunc("GET /api/system/resources", s.systemResources)
 	api.HandleFunc("GET /api/system/network", s.systemNetwork)
 	api.HandleFunc("PUT /api/system/network", s.systemNetworkPut)
 	api.HandleFunc("PUT /api/system/password", s.systemPassword)

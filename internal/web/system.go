@@ -27,6 +27,12 @@ func (s *Server) consoleOnly(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+// systemResources : vCPU et mémoire de l'appliance, et les avertissements qui en découlent pour les
+// tests de stockage (affichés avant le lancement et repris dans le journal du job).
+func (s *Server) systemResources(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.res())
+}
+
 func (s *Server) systemNetwork(w http.ResponseWriter, r *http.Request) {
 	if !s.consoleOnly(w, r) {
 		return

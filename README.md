@@ -56,8 +56,14 @@ vSphere Client: *Deploy OVF Template* → `vigie-<version>.ova` → choose the h
 **Place the appliance on the host you want to measure**: it tests the path of the host it runs on
 (it can then move itself with vMotion, see below).
 
-VM hardware: 2 vCPU, 1 GB RAM, PVSCSI system disk, vmxnet3 NIC, SATA CD-ROM (carries the OVF
+VM hardware: 1 vCPU, 256 MB RAM, PVSCSI system disk, vmxnet3 NIC, SATA CD-ROM (carries the OVF
 configuration), virtual hardware `vmx-14` (ESXi 6.7 and later).
+
+This is the smallest footprint that runs the appliance and the network tools. **For datastore
+tests, give the VM 2 vCPU and 384 MB** (VM powered off, *Edit Settings*): with one vCPU the
+measurement shares the processor with the rest of the appliance and latencies may be overstated,
+and below 384 MB a storage test can run out of memory. The web interface, the console and the job
+log warn when the appliance is below that size; the test can still be run.
 
 ### OVF properties
 

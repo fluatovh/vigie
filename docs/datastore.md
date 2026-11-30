@@ -4,6 +4,13 @@ The **Datastore performance** tab measures an NFS datastore from the ESXi host t
 sequential throughput, latency, random IOPS, and the health of the network path between the host and
 the NFS server. It is a series of numbered steps; each one unlocks the next.
 
+> **Appliance size.** The OVA ships with 1 vCPU and 256 MB, enough for everything but storage
+> tests. For a reliable measurement, give the VM **2 vCPU and 384 MB** (powered off, *Edit
+> Settings*). With one vCPU, the I/O worker shares the processor with the web server and the vSphere
+> collector, and the latencies of the advanced test may be overstated; below 384 MB, the 64 MiB data
+> pool of the worker leaves almost no free memory. Steps 5 and 6 and the job log show a warning
+> while the appliance is below that size.
+
 ## 1. vSphere connection
 
 ![vSphere connection](img/ds-connect.png)

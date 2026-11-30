@@ -16,7 +16,7 @@ check() { if eval "$2"; then ok "$1"; else ko "$1"; fi; }
 boot() { # nom port_http port_ssh args…
 	local n=$1 ph=$2 ps=$3; shift 3
 	local d=$R/$n; rm -rf "$d"; mkdir -p "$d"
-	qemu-system-x86_64 -machine q35,accel=${QEMU_ACCEL:-tcg} -cpu max -m 1024 -smp 2 -display none -vga std \
+	qemu-system-x86_64 -machine q35,accel=${QEMU_ACCEL:-tcg} -cpu max -m ${QEMU_MEM:-256} -smp ${QEMU_SMP:-1} -display none -vga std \
 		-monitor "unix:$d/monitor.sock,server,nowait" -serial "file:$d/serial.log" -pidfile "$d/qemu.pid" -daemonize \
 		-netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$ph-:80,hostfwd=tcp:127.0.0.1:$ps-:22" "$@"
 	for i in $(seq 1 120); do curl -fsS -m 2 "http://127.0.0.1:$ph/api/health" >/dev/null 2>&1 && return 0; sleep 3; done

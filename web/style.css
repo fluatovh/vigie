@@ -71,6 +71,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px; }
 .choice { flex-direction: column; border: 1px solid var(--line); border-radius: 8px; padding: 10px; color: var(--fg); cursor: pointer; }
 .choice input { width: auto; align-self: flex-start; } .choice.disabled { opacity: .5; cursor: not-allowed; }
 .profile { background: var(--code); border-radius: 6px; padding: 6px 10px; }
+.reswarn { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 6px 10px; margin: 0 0 10px; }
+.reswarn p { margin: 2px 0; }
 .progress { position: relative; height: 22px; background: var(--code); border-radius: 6px; overflow: hidden; }
 .progress .bar { height: 100%; width: 0; background: var(--accent); transition: width .4s; }
 .progress span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }

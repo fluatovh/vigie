@@ -11,6 +11,7 @@ import (
 	"vigie/internal/bench"
 	"vigie/internal/jobs"
 	"vigie/internal/localtest"
+	"vigie/internal/sysres"
 	"vigie/internal/testdisk"
 )
 
@@ -561,13 +562,29 @@ func (v *testView) Draw(a *App, s *Screen, x, y, w, h int) {
 		s.Text(x, y, title, stAccent, w)
 		n := v.form.Draw(s, x, y+2, w, a.Focus)
 		row := y + 3 + n
-		row += Paragraph(s, x, row, w, v.estimate(), stNormal)
+		// avertissements courts juste sous le bouton, puis le reste tant qu'il tient à l'écran
+		if warns := sysres.ShortWarnings(sysres.Read()); len(warns) > 0 {
+			for _, warn := range warns {
+				row += Paragraph(s, x, row, w, warn, stWarn)
+			}
+			row++
+		}
 		prof := "Profil d'I/O : écriture puis lecture séquentielles, bloc 1 Mio, QD 4, O_DIRECT+O_SYNC, données aléatoires incompressibles renouvelées à chaque passe, sur tout le disque de test."
 		if v.adv {
 			prof += " Puis 4 Kio aléatoire en lecture, écriture et mixte 70/30, QD 1, 4, 16 et 32, 5 s de chauffe et 40 s de mesure par palier."
 		}
-		row += 1 + Paragraph(s, x, row+1, w, prof, stDim)
-		Paragraph(s, x, row+1, w, "Sans vCenter, seul ce que voit la VM est mesuré : pas de ratio TX/écrit, d'erreurs NIC ni de journaux de l'hôte.", stDim)
+		for i, p := range []struct {
+			text string
+			st   Style
+		}{{v.estimate(), stNormal}, {prof, stDim}, {"Sans vCenter, seul ce que voit la VM est mesuré : pas de ratio TX/écrit, d'erreurs NIC ni de journaux de l'hôte.", stDim}} {
+			if i > 0 {
+				row++
+			}
+			if row+len(wrap(T(p.text), w)) > y+h {
+				break
+			}
+			row += Paragraph(s, x, row, w, p.text, p.st)
+		}
 		return
 	}
 	if v.job.Result != nil && v.report == nil && v.job.State == "succeeded" {

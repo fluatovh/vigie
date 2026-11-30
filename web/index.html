@@ -103,6 +103,7 @@
     <article class="card step" id="step-hosts">
       <h2><span class="stepnum">5</span> Hôtes <span class="badge" id="b-hosts"></span></h2>
       <p class="small muted">Le test porte sur l'hôte où tourne l'appliance. On peut la déplacer (vMotion de l'appliance seule) ou lancer une tournée de comparaison en alternance A/B/A/B.</p>
+      <div class="reswarn hidden" role="note"></div>
       <p id="drs-info" class="small"></p>
       <div class="tablewrap"><table id="hosts-table" class="table"><thead><tr><th>Tournée</th><th>Hôte</th><th>vMotion</th><th></th></tr></thead><tbody></tbody></table></div>
       <div class="grid4">
@@ -117,6 +118,7 @@
 
     <article class="card step" id="step-test">
       <h2><span class="stepnum">6</span> Type de test</h2>
+      <div class="reswarn hidden" role="note"></div>
       <div class="choices">
         <label class="choice"><input type="radio" name="kind" value="standard" checked><b>Standard</b><span class="small muted">Le chemin hôte → datastore est-il sain ? Ligne de base, écriture et lecture séquentielles, ratio TX/écrit, erreurs, latence.</span></label>
         <label class="choice"><input type="radio" name="kind" value="advanced"><b>Avancé</b><span class="small muted">Que vaut ce datastore pour des VMs ? Le test standard, puis IOPS et latences en 4 Kio aléatoire (lecture, écriture, mixte 70/30) à QD 1, 4, 16 et 32.</span></label>

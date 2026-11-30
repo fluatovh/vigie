@@ -956,6 +956,17 @@
   }
   ['tr-series', 'tr-period', 'tr-sched'].forEach((id) => $(id).addEventListener('change', () => { trendKey = $('tr-series').value; loadTrends().catch((e) => { $('tr-profile').textContent = e.message; }); }));
 
+  // Ressources de l'appliance insuffisantes pour une mesure fiable (1 vCPU, peu de mémoire) : rappelées
+  // au-dessus du choix du test et de la tournée ; le test reste possible.
+  async function loadResources() {
+    const r = await api('GET', '/system/resources');
+    for (const box of document.querySelectorAll('.reswarn')) {
+      clear(box);
+      for (const w of r.warnings || []) box.append(el('p', {}, '⚠ ', el('span', { text: w })));
+      box.classList.toggle('hidden', !(r.warnings || []).length);
+    }
+  }
+
   // ---------- démarrage ----------
   async function refreshAll() {
     try {
@@ -969,6 +980,7 @@
       for (const n of Object.keys(state.presets.presets)) { const o = el('option', { value: n, text: n }); o.selected = n === state.presets.default; sel.append(o); }
       const ms = clear($('m-preset'));
       for (const n of Object.keys(state.presets.presets)) { const o = el('option', { value: n, text: n }); o.selected = n === state.presets.default; ms.append(o); }
+      loadResources().catch(() => {});
       await refreshAll();
       loadNetwork().catch(() => {}); // onglet affiché par défaut
       const jobs = await api('GET', '/jobs?limit=20');

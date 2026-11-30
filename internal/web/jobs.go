@@ -18,6 +18,7 @@ import (
 	"vigie/internal/jobs"
 	"vigie/internal/localtest"
 	"vigie/internal/standard"
+	"vigie/internal/sysres"
 	"vigie/internal/tour"
 	"vigie/internal/vsphere"
 )
@@ -110,9 +111,32 @@ func (s *Server) jobsSubmit(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusAccepted, job)
 }
 
+// storageProfiles sont les jobs qui mesurent le stockage : ils commencent par signaler les ressources
+// de l'appliance insuffisantes pour une mesure fiable.
+var storageProfiles = map[string]bool{"standard": true, "advanced": true, "local": true, "tour": true, "bench": true}
+
 // jobFunc valide la requête et construit le corps du job. Les vérifications qui peuvent échouer
 // immédiatement (session, disque) sont faites ici pour répondre 400/409 sans créer de job.
 func (s *Server) jobFunc(req *jobRequest) (jobs.Func, error) {
+	fn, err := s.buildJob(req)
+	if err != nil || !storageProfiles[req.Profile] {
+		return fn, err
+	}
+	return withResourceWarnings(fn, s.res), nil
+}
+
+// withResourceWarnings écrit en tête du journal les avertissements sur les ressources de l'appliance,
+// lus au démarrage du job (la VM a pu être redimensionnée depuis).
+func withResourceWarnings(fn jobs.Func, res func() sysres.Info) jobs.Func {
+	return func(ctx context.Context, rep *jobs.Reporter) (any, error) {
+		for _, w := range res().Warnings {
+			rep.Logf("%s", w)
+		}
+		return fn(ctx, rep)
+	}
+}
+
+func (s *Server) buildJob(req *jobRequest) (jobs.Func, error) {
 	switch req.Profile {
 	case "standard":
 		if s.testdisk == nil || s.testdisk.Record() == nil {

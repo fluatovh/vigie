@@ -443,6 +443,9 @@ func memory() string {
 			f := strings.Fields(l)
 			if len(f) >= 2 {
 				kb, _ := strconv.ParseFloat(f[1], 64)
+				if kb < 1<<20 {
+					return Tf("%d Mio de mémoire", int(kb/1024))
+				}
 				return Tf("%s Gio de mémoire", strings.Replace(strconv.FormatFloat(kb/1024/1024, 'f', 1, 64), ".", decimalSep(), 1))
 			}
 		}

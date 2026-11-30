@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 R=dist/ci-ui; rm -rf "$R"; mkdir -p "$R"
 qemu-img create -q -f qcow2 -b "$PWD/dist/vigie.qcow2" -F qcow2 "$R/disk.qcow2"
-qemu-system-x86_64 -machine "q35,accel=${QEMU_ACCEL:-tcg}" -cpu max -m 1024 -smp 2 -display none \
+qemu-system-x86_64 -machine "q35,accel=${QEMU_ACCEL:-tcg}" -cpu max -m ${QEMU_MEM:-256} -smp ${QEMU_SMP:-1} -display none \
 	-serial "file:$R/serial.log" -pidfile "$R/qemu.pid" -daemonize \
 	-drive "file=$R/disk.qcow2,if=none,id=d0" -device virtio-scsi-pci -device scsi-hd,drive=d0 \
 	-netdev "user,id=n0,hostfwd=tcp:127.0.0.1:8443-:443" -device virtio-net-pci,netdev=n0

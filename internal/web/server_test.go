@@ -13,6 +13,7 @@ import (
 	"vigie/internal/auth"
 	"vigie/internal/jobs"
 	"vigie/internal/store"
+	"vigie/internal/sysres"
 	"vigie/internal/testdisk"
 	"vigie/internal/vsphere"
 )
@@ -183,5 +184,31 @@ func TestJobsSSE(t *testing.T) {
 		if !strings.Contains(b, want) {
 			t.Fatalf("flux SSE sans %q :\n%s", want, b)
 		}
+	}
+}
+
+func TestResourceWarnings(t *testing.T) {
+	st, _ := store.New(t.TempDir())
+	jm := jobs.NewManager(st)
+	low := func() sysres.Info { return sysres.Info{VCPU: 1, MemMiB: 215, Warnings: sysres.Warnings(1, 215)} }
+	fn := withResourceWarnings(func(ctx context.Context, r *jobs.Reporter) (any, error) { r.Logf("mesure"); return nil, nil }, low)
+	j, err := jm.Submit("local", nil, "test", fn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jm.Wait(j.ID)
+	got, _ := jm.Get(j.ID)
+	if len(got.Log) != 3 || !strings.Contains(got.Log[0], "vCPU") || !strings.Contains(got.Log[1], "215 Mo") || !strings.HasSuffix(got.Log[2], "mesure") {
+		t.Fatalf("journal : %q", got.Log)
+	}
+
+	h := New(Info{Started: time.Now()}, Deps{Auth: fakeAuth{pw: "secret-1234"}})
+	req := httptest.NewRequest("GET", "/api/system/resources", nil)
+	req.Header.Set("Authorization", "Bearer secret-1234")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	var info sysres.Info
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &info) != nil || info.VCPU < 1 || info.Warnings == nil {
+		t.Fatalf("/api/system/resources : %d %s", rec.Code, rec.Body.String())
 	}
 }

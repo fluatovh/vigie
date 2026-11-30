@@ -1,5 +1,19 @@
 # Notes de version
 
+## En préparation
+
+- **Empreinte minimale** : l'OVA passe de 2 vCPU et 1 Go à **1 vCPU et 256 Mo**, assez pour tout sauf
+  les tests de stockage. Mesuré sous QEMU : au repos, 92 Mo restent disponibles à 256 Mo.
+- **Avertissement avant un test de stockage** quand l'appliance est sous 2 vCPU ou sous 384 Mo
+  (web : étapes Hôtes et Type de test ; console : écran du test local ; journal de chaque job de
+  stockage, planifié compris). Le test reste possible. À 1 vCPU, le worker partage le processeur avec
+  le serveur et le collecteur ; à 256 Mo, le worker (96 Mo dont son réservoir de 64 Mio) laisse
+  2 Mo disponibles au pic, contre 125 Mo à 384 Mo.
+- API : `GET /api/system/resources` (vCPU, mémoire, avertissements).
+- Test avancé : « passer la VM à 4 vCPU » devient « ajouter des vCPU à la VM ».
+- Console : mémoire affichée en Mio sous 1 Gio.
+- CI : boot et interface testés au gabarit livré (1 vCPU, 256 Mo).
+
 ## v1.1.1 — 27/11/2026
 
 - **OVA refusée par le client vSphere** (« Deploy OVF Template ») : « Value 'VirtualSCSI' of

@@ -49,7 +49,7 @@ if [ "$DIRECT" = 1 ]; then
 	        -append "modules=loop,squashfs,sd-mod modloop_verify=no console=tty1 console=ttyS0,115200")
 fi
 rm -f "$D/serial.sock" "$D/monitor.sock"
-qemu-system-x86_64 -machine q35,accel=${QEMU_ACCEL:-tcg} -cpu max -m 1024 -smp 2 -display none -vga std -monitor "unix:$D/monitor.sock,server,nowait" \
+qemu-system-x86_64 -machine q35,accel=${QEMU_ACCEL:-tcg} -cpu max -m ${QEMU_MEM:-256} -smp ${QEMU_SMP:-1} -display none -vga std -monitor "unix:$D/monitor.sock,server,nowait" \
 	-chardev "socket,id=ser0,path=$D/serial.sock,server=on,wait=off,logfile=$LOG" -serial chardev:ser0 \
 	-drive "file=$IMG,format=raw,if=none,id=d0" -device pvscsi,id=pv0 -device scsi-hd,drive=d0,bus=pv0.0,scsi-id=0 "${extra[@]}" "${cdrom[@]}" "${direct[@]}" \
 	-netdev user,id=n0,hostfwd=tcp:127.0.0.1:18080-:80,hostfwd=tcp:127.0.0.1:2222-:22 -device vmxnet3,netdev=n0 \
