@@ -1,6 +1,6 @@
 # Notes de version
 
-## En préparation
+## v1.2.0 — 30/11/2026
 
 - **Empreinte minimale** : l'OVA passe de 2 vCPU et 1 Go à **1 vCPU et 256 Mo**, assez pour tout sauf
   les tests de stockage. Mesuré sous QEMU : au repos, 92 Mo restent disponibles à 256 Mo.
