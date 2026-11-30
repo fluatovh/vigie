@@ -209,6 +209,49 @@ Tests against a real vSphere (`image/lab-qa-*.sh`) are run by hand with a local 
 versions: `image/versions.mk`, `go.mod`, `web/vendor/`. Release notes:
 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md).
 
+### What the build needs
+
+Everything needed to build the appliance is in this repository. The build downloads, at build time:
+the Alpine packages from the mirror set in `image/versions.mk`, the `golang` and `alpine` Docker
+images, and the Go modules (checked against `go.sum`). Not in the repository, and not needed:
+
+- the apk signing key (`image/keys/`): generated when missing; the CI uses a throwaway key per build;
+- `lab.env` (vSphere lab credentials) and the screenshot redaction list: lab QA and docs only.
+
+Builds are equivalent, not bit-identical over time: Alpine packages, kernel included, are taken at
+their latest version on the pinned branch when the build runs, and old package versions eventually
+leave the mirrors. To keep an exact appliance, keep the release images.
+
+### Updating Alpine
+
+All versions live in `image/versions.mk`.
+
+**Patch release** (e.g. 3.24.4 → 3.24.5):
+
+1. Set `ALPINE_VERSION`.
+2. Run `make release`. If the kernel changed, the build prints
+   `ATTENTION: noyau X différent de LINUX_PKG_VERSION`.
+3. Copy that kernel version into `LINUX_PKG_VERSION`.
+4. Update `GO_IMAGE` if a matching `golang:…-alpineX.Y` image exists.
+
+**New branch** (e.g. 3.25):
+
+1. Set `ALPINE_VERSION`, `ALPINE_BRANCH` (`v3.25`), `LINUX_PKG_VERSION` and `GO_IMAGE`.
+2. Check that every package in `image/overlay/etc/apk/world` still exists under the same name.
+3. Check that the kernel modules listed in `image/modloop-keep` (vmxnet3, virtio, ext4…) and in
+   `image/mkinitfs/vigie.modules` still exist under the same path. A missing storage or network
+   driver breaks the boot or the network, which `make ci-qemu` catches.
+
+**Then, in both cases:**
+
+```
+make fmt-check vet test release size-check ci-qemu ci-ui
+```
+
+If `size-check` fails because the image grew, update `image/size-baseline.json` and `docs/sizes.md`.
+Commit the update on its own, with the size change in MB in the message, and deploy once on a real
+vSphere before tagging a release.
+
 ## License
 
 [Apache 2.0](LICENSE).
