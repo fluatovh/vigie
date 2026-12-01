@@ -218,9 +218,26 @@ images, and the Go modules (checked against `go.sum`). Not in the repository, an
 - the apk signing key (`image/keys/`): generated when missing; the CI uses a throwaway key per build;
 - `lab.env` (vSphere lab credentials) and the screenshot redaction list: lab QA and docs only.
 
-Builds are equivalent, not bit-identical over time: Alpine packages, kernel included, are taken at
-their latest version on the pinned branch when the build runs, and old package versions eventually
-leave the mirrors. To keep an exact appliance, keep the release images.
+Every build takes the latest version of each Alpine package on the pinned branch, kernel and build
+container included: rebuilding picks up all security fixes published for that branch. Builds are
+therefore equivalent, not bit-identical over time, and old package versions eventually leave the
+mirrors: to keep an exact appliance, keep the release images. Each release lists the packages it
+embeds in `vigie-<version>-packages.txt` (covered by the signed `SHA256SUMS`); the appliance shows
+the same list in *About*.
+
+### Update notifications
+
+Every Monday, the *Mises à jour Alpine* workflow (`.github/workflows/alpine-updates.yml`) runs
+`scripts/alpine-updates.sh` and opens, or updates, the issue **Mises à jour Alpine disponibles** when:
+
+- a package of the latest release, kernel included, has a newer version on the pinned branch;
+- a new Alpine patch release (e.g. 3.24.5) or a new stable branch (e.g. 3.25) is out;
+- a newer Go patch release is out.
+
+The issue is closed automatically once a release is up to date again. Nothing is built or published
+automatically: rebuild with `make release`, test, then tag. Run `scripts/alpine-updates.sh [packages.txt]`
+to check by hand (exit code 10 when updates are available). Go modules and GitHub Actions are
+updated by Dependabot pull requests.
 
 ### Updating Alpine
 

@@ -1,7 +1,9 @@
 # Conteneur d'assemblage de l'image vigie. Tout s'exécute sans privilège (uid de l'appelant).
 ARG ALPINE_VERSION=3.24.4
 FROM alpine:${ALPINE_VERSION}
-RUN apk add --no-cache \
+# apk upgrade : l'initramfs est construit avec les outils de ce conteneur (busybox, musl…) ; ils
+# prennent les derniers correctifs de la branche à chaque build (Makefile : --pull --no-cache).
+RUN apk upgrade --no-cache && apk add --no-cache \
       abuild build-base \
       syslinux mtools dosfstools e2fsprogs sfdisk \
       squashfs-tools kmod mkinitfs \

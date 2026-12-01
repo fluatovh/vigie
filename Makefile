@@ -51,7 +51,7 @@ vet: | $(CACHE)/go
 	$(DOCKER_GO) go vet ./...
 
 builder:
-	docker build -q -f image/Dockerfile.build --build-arg ALPINE_VERSION=$(ALPINE_VERSION) -t $(BUILDER) image/
+	docker build -q --pull --no-cache -f image/Dockerfile.build --build-arg ALPINE_VERSION=$(ALPINE_VERSION) -t $(BUILDER) image/
 
 apk: build builder | $(CACHE)/alpine
 	$(DOCKER_IMG) image/build-apk.sh
@@ -90,8 +90,9 @@ ci-qemu: ## boot des formats sous QEMU (ISO BIOS/UEFI, qcow2 NoCloud/config-driv
 ci-ui: ## interface dans Chromium headless contre le qcow2 démarré sous QEMU
 	image/ci-ui.sh
 
-checksums: ## dist/SHA256SUMS des trois formats de la version courante
-	cd $(DIST) && sha256sum vigie-$(VERSION).ova vigie-$(VERSION).iso vigie-$(VERSION).qcow2 > SHA256SUMS && cat SHA256SUMS
+checksums: ## dist/SHA256SUMS des trois formats et de la liste des paquets de la version courante
+	cp $(DIST)/packages.txt $(DIST)/vigie-$(VERSION)-packages.txt
+	cd $(DIST) && sha256sum vigie-$(VERSION).ova vigie-$(VERSION).iso vigie-$(VERSION).qcow2 vigie-$(VERSION)-packages.txt > SHA256SUMS && cat SHA256SUMS
 
 deploy: ## déploie dist/vigie-$(VERSION).ova sur le lab (lab.env + govc)
 	image/deploy.sh

@@ -1,0 +1,62 @@
+# Mises à jour Alpine : chaque lundi, compare les paquets de la dernière release (liste
+# vigie-<ver>-packages.txt) à la branche Alpine figée, et signale les nouvelles versions d'Alpine
+# (correctif et branche) et de Go. Résultat dans une issue « Mises à jour Alpine disponibles »,
+# créée ou mise à jour ; fermée quand l'image est de nouveau à jour. Rien n'est construit ni publié.
+name: Mises à jour Alpine
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Mises à jour Alpine disponibles
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comparaison
+        id: check
+        run: |
+          set +e
+          scripts/alpine-updates.sh > report.md
+          code=$?
+          set -e
+          cat report.md
+          [ "$code" = 0 ] || [ "$code" = 10 ] || exit "$code"
+          echo "updates=$([ "$code" = 10 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - name: Issue
+        env:
+          UPDATES: ${{ steps.check.outputs.updates }}
+        run: |
+          api() { curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          issues="https://api.github.com/repos/${GITHUB_REPOSITORY}/issues"
+          num=$(api "$issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" |
+            jq -r --arg t "$TITLE" '[.[] | select(.title == $t and (.pull_request | not))][0].number // empty')
+          if [ "$UPDATES" = yes ]; then
+            body=$(printf '%s\n\n---\nVérifié le %s par le workflow « Mises à jour Alpine ». Pour en profiter : `make release` (les paquets de la branche sont pris à jour à chaque build), puis une release.\n' \
+              "$(cat report.md)" "$(date -u '+%d/%m/%Y %H:%M UTC')")
+            payload=$(jq -n --arg t "$TITLE" --arg b "$body" '{title: $t, body: $b}')
+            if [ -n "$num" ]; then
+              api -X PATCH "$issues/$num" -d "$payload" > /dev/null && echo "issue #$num mise à jour"
+            else
+              api -X POST "$issues" -d "$payload" | jq -r '"issue #\(.number) créée : \(.html_url)"'
+            fi
+          elif [ -n "$num" ]; then
+            api -X POST "$issues/$num/comments" -d "$(jq -n --arg b "$(cat report.md)" '{body: $b}')" > /dev/null
+            api -X PATCH "$issues/$num" -d '{"state":"closed","state_reason":"completed"}' > /dev/null
+            echo "issue #$num fermée : image à jour"
+          else
+            echo "image à jour, aucune issue ouverte"
+          fi

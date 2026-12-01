@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -228,7 +229,36 @@ func (s *Server) about(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"version": s.info.Version, "commit": s.info.Commit, "build_date": s.info.BuildDate, "hostname": host,
 		"tls_fingerprint": s.tlsFP, "user": principal(r).Name,
+		"alpine": readTrim("/etc/alpine-release"), "kernel": readTrim("/proc/sys/kernel/osrelease"),
+		"packages": installedPackages("/lib/apk/db/installed"),
 	})
+}
+
+func readTrim(path string) string {
+	b, _ := os.ReadFile(path)
+	return strings.TrimSpace(string(b))
+}
+
+// installedPackages lit la base apk (lignes P: nom, V: version) : la liste des paquets de l'image,
+// la même que vigie-<ver>-packages.txt publiée avec la release.
+func installedPackages(path string) []map[string]string {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return []map[string]string{}
+	}
+	out := []map[string]string{}
+	var name string
+	for _, l := range strings.Split(string(b), "\n") {
+		switch {
+		case strings.HasPrefix(l, "P:"):
+			name = l[2:]
+		case strings.HasPrefix(l, "V:") && name != "":
+			out = append(out, map[string]string{"name": name, "version": l[2:]})
+			name = ""
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i]["name"] < out[j]["name"] })
+	return out
 }
 
 func (s *Server) presets(w http.ResponseWriter, r *http.Request) {

@@ -73,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > dist/notes.md <<NOTES
-          Images de Vigie ${TAG} : OVA (vSphere), qcow2 (Proxmox, OpenStack, KVM), ISO live (BIOS/UEFI).
+          Images de Vigie ${TAG} : OVA (vSphere), qcow2 (Proxmox, OpenStack, KVM), ISO live (BIOS/UEFI). Paquets Alpine embarqués : \`vigie-${TAG}-packages.txt\`.
 
           **Vérifier avant de déployer** (détails dans le README, section « Verifying a release ») :
 
@@ -94,5 +94,5 @@ jobs:
           Nouveautés : docs/RELEASE-NOTES.md.
           NOTES
           gh release create "$TAG" --verify-tag --title "Vigie $TAG" --notes-file dist/notes.md \
-            "dist/vigie-$TAG.ova" "dist/vigie-$TAG.iso" "dist/vigie-$TAG.qcow2" \
+            "dist/vigie-$TAG.ova" "dist/vigie-$TAG.iso" "dist/vigie-$TAG.qcow2" "dist/vigie-$TAG-packages.txt" \
             dist/SHA256SUMS dist/SHA256SUMS.sigstore.json

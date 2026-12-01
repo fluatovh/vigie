@@ -322,6 +322,8 @@
         <li><b>Datastore performance</b> : mesure du datastore depuis l'hôte où tourne l'appliance, sans SSH sur les ESXi. Test standard (débit séquentiel, ratio TX/écrit, erreurs NIC, latence vue par l'hôte) et test avancé (IOPS et latences 4 Kio par profondeur de file, IOPS utiles sous plafond).</li>
       </ul>
       <p id="about-text"></p>
+      <p id="about-system" class="small"></p>
+      <details><summary>Paquets Alpine installés</summary><p class="small muted">La même liste est publiée avec chaque release, dans le fichier vigie-&lt;version&gt;-packages.txt. Les paquets sont pris à leur dernière version à chaque build ; un contrôle hebdomadaire du dépôt GitHub signale les mises à jour.</p><div class="tablewrap"><table id="about-packages" class="table"><thead><tr><th>Paquet</th><th>Version</th></tr></thead><tbody></tbody></table></div></details>
       <h3>Limites assumées</h3>
       <ul>
         <li>Pas de compteur de retransmissions TCP du vmkernel : le ratio TX/écrit corrigé est un indicateur indirect, sensible au trafic des autres VMs sur la même vmnic.</li>

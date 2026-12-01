@@ -10,17 +10,20 @@ D=dist; W=$D/work; MEDIA=$W/media
 rm -rf "$W"; mkdir -p "$MEDIA/boot/syslinux" "$MEDIA/apks/x86_64"
 log() { echo "[build-image] $*"; }
 
-# ---------------------------------------------------------------- 1. noyau + modules depuis le paquet linux-$KERNEL_FLAVOR (version figée)
-# Alpine ne conserve que la version courante d'un paquet dans une branche : on prend la version
-# courante de la branche figée, on la met en cache, et on signale tout écart avec LINUX_PKG_VERSION.
+# ---------------------------------------------------------------- 1. noyau + modules depuis le paquet linux-$KERNEL_FLAVOR
+# Alpine ne garde que la version courante d'un paquet dans une branche : on prend toujours celle-là
+# (correctifs de sécurité compris), mise en cache tant qu'elle reste courante, et on signale tout
+# écart avec LINUX_PKG_VERSION.
 KC=/cache/kernel
 mkdir -p "$KC"
-PKG=$(ls "$KC" 2>/dev/null | grep "^linux-$KERNEL_FLAVOR-[0-9].*\.apk$" | sort -V | tail -n1 || true)
-if [ -z "$PKG" ]; then
-	log "téléchargement de linux-$KERNEL_FLAVOR (branche $ALPINE_BRANCH)"
+CUR=$(apk search --no-cache -X "$ALPINE_MIRROR/$ALPINE_BRANCH/main" -x "linux-$KERNEL_FLAVOR" | head -n1)
+[ -n "$CUR" ] || { log "linux-$KERNEL_FLAVOR introuvable sur $ALPINE_MIRROR/$ALPINE_BRANCH/main"; exit 1; }
+PKG=$CUR.apk
+if [ ! -f "$KC/$PKG" ]; then
+	log "téléchargement de $CUR (branche $ALPINE_BRANCH)"
+	find "$KC" -name "linux-$KERNEL_FLAVOR-*.apk" -delete
 	apk fetch --no-cache --quiet --output "$KC" -X "$ALPINE_MIRROR/$ALPINE_BRANCH/main" "linux-$KERNEL_FLAVOR"
-	PKG=$(ls "$KC" | grep "^linux-$KERNEL_FLAVOR-[0-9].*\.apk$" | sort -V | tail -n1)
-	[ -n "$PKG" ] || { log "paquet linux-$KERNEL_FLAVOR introuvable"; exit 1; }
+	[ -f "$KC/$PKG" ] || { log "$PKG absent après téléchargement"; exit 1; }
 fi
 PKGVER=$(echo "$PKG" | sed "s/^linux-$KERNEL_FLAVOR-//; s/\.apk$//")
 if [ "$PKGVER" != "$LINUX_PKG_VERSION" ]; then
@@ -66,6 +69,14 @@ apk fetch --no-cache --recursive --output "$APKS" \
 	-X "$ALPINE_MIRROR/$ALPINE_BRANCH/main" -X "$ALPINE_MIRROR/$ALPINE_BRANCH/community" $world
 cp dist/apk/x86_64/vigie-*.apk "$APKS/"
 (cd "$APKS" && apk index --quiet --rewrite-arch x86_64 -o APKINDEX.unsigned.tar.gz ./*.apk 2>/dev/null)
+# Liste des paquets embarqués (nom version), publiée avec chaque release : sert à voir ce qui change
+# d'une version à l'autre et à détecter les mises à jour Alpine (scripts/alpine-updates.sh).
+{
+	echo "# alpine $ALPINE_VERSION $ALPINE_BRANCH"
+	{ tar -xzOf "$APKS/APKINDEX.unsigned.tar.gz" APKINDEX | awk -F: '$1=="P"{p=$2} $1=="V"{print p, $2}'
+	  echo "linux-$KERNEL_FLAVOR $PKGVER"; } | grep -v '^vigie ' | sort
+} > dist/packages.txt
+log "paquets : $(grep -vc '^#' dist/packages.txt) (dist/packages.txt)"
 abuild-sign -q -k "$PWD/image/keys/vigie-build.rsa" "$APKS/APKINDEX.unsigned.tar.gz"
 mv "$APKS/APKINDEX.unsigned.tar.gz" "$APKS/APKINDEX.tar.gz"
 touch "$MEDIA/apks/.boot_repository"

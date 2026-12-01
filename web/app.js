@@ -874,6 +874,9 @@
   async function loadAbout() {
     const a = await api('GET', '/about');
     $('about-text').textContent = 'vigie ' + a.version + ' (commit ' + a.commit + ', build ' + a.build_date + ') sur ' + a.hostname + '. Certificat HTTPS de l\'appliance : SHA-256 ' + a.tls_fingerprint + '. Session : ' + a.user + '.';
+    $('about-system').textContent = 'Système : Alpine Linux ' + (a.alpine || '?') + ', noyau ' + (a.kernel || '?') + ', ' + (a.packages || []).length + ' paquets.';
+    const tb = clear($('about-packages').tBodies[0]);
+    for (const p of a.packages || []) tb.append(el('tr', {}, el('td', { text: p.name }), el('td', { text: p.version })));
   }
 
   // ---------- surveillance continue (phase 9) ----------

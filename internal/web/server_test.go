@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -210,5 +211,17 @@ func TestResourceWarnings(t *testing.T) {
 	var info sysres.Info
 	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &info) != nil || info.VCPU < 1 || info.Warnings == nil {
 		t.Fatalf("/api/system/resources : %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestInstalledPackages(t *testing.T) {
+	p := t.TempDir() + "/installed"
+	os.WriteFile(p, []byte("C:Q1abc=\nP:musl\nV:1.2.5-r10\nA:x86_64\n\nC:Q1def=\nP:busybox\nV:1.37.0-r31\n\n"), 0o644)
+	got := installedPackages(p)
+	if len(got) != 2 || got[0]["name"] != "busybox" || got[0]["version"] != "1.37.0-r31" || got[1]["name"] != "musl" {
+		t.Fatalf("paquets : %v", got)
+	}
+	if got := installedPackages(p + ".absent"); got == nil || len(got) != 0 {
+		t.Fatalf("base absente : %v", got)
 	}
 }

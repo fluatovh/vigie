@@ -1,5 +1,17 @@
 # Notes de version
 
+## En préparation
+
+- **Noyau à jour à chaque build** : le paquet `linux-virt` restait en cache à sa première version
+  téléchargée (v1.2.0 livrée avec 6.18.63 alors que la branche 3.24 proposait 6.18.65). Le build
+  prend désormais toujours la version courante de la branche. Le conteneur de build est reconstruit
+  à chaque fois avec `apk upgrade` (l'initramfs embarque ses outils).
+- **Liste des paquets** embarqués publiée avec chaque release (`vigie-<version>-packages.txt`, dans
+  `SHA256SUMS` signé) et affichée dans l'onglet À propos, avec les versions d'Alpine et du noyau.
+- **Alerte de mises à jour** : workflow hebdomadaire qui ouvre ou met à jour une issue quand un
+  paquet de la dernière release, le noyau, Alpine (correctif ou nouvelle branche) ou Go a une
+  version plus récente (`scripts/alpine-updates.sh`).
+
 ## v1.2.0 — 30/11/2026
 
 - **Empreinte minimale** : l'OVA passe de 2 vCPU et 1 Go à **1 vCPU et 256 Mo**, assez pour tout sauf
