@@ -1,6 +1,6 @@
 # Notes de version
 
-## En préparation
+## v1.2.1 — 01/12/2026
 
 - **Noyau à jour à chaque build** : le paquet `linux-virt` restait en cache à sa première version
   téléchargée (v1.2.0 livrée avec 6.18.63 alors que la branche 3.24 proposait 6.18.65). Le build
