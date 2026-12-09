@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/vmware/govmomi v0.56.2
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/net v0.63.0
 )
 
