@@ -35,7 +35,7 @@ jq -r '.result.summary | "VERDICT \(.level) — écriture \(.write_mbps_median|r
 echo "durée : $(jq -r '((.ended|.[0:19]+"Z"|fromdate) - (.started|.[0:19]+"Z"|fromdate))' "dist/job-$sid.json") s, lancé par $(jq -r .by "dist/job-$sid.json")"
 
 echo "== 5. rejeu SSE du job terminé (après la fin)"
-curl -sS -m 30 -H "Authorization: Bearer $VIGIE_TOKEN" "http://$VIGIE_IP/api/jobs/$sid/events" | grep -c '^event:' | xargs echo "événements rejoués :"
+curl -sS ${VIGIE_CURL_TLS:--k} -m 30 -H "Authorization: Bearer $VIGIE_TOKEN" "https://$VIGIE_IP/api/jobs/$sid/events" | grep -c '^event:' | xargs echo "événements rejoués :"
 
 echo "== 6. job bench annulé après 8 s"
 j=$(api POST /jobs '{"profile":"bench","steps":[{"kind":"seqwrite","duration_s":60,"block_kib":1024,"qd":4,"name":"écriture longue"}]}'); bid=$(echo "$j" | jq -r .id)

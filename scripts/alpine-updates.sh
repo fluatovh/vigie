@@ -38,7 +38,7 @@ done | sort -u -k1,1 > "$T/index.txt"
 if [ -s "$PKGS" ]; then
 	grep -v '^#' "$PKGS" | sort -k1,1 | join -a1 - "$T/index.txt" | awk 'NF==3 && $2!=$3 {print $1, $2, $3} NF==2 {print $1, $2, "(retiré de la branche)"}' > "$T/diff.txt"
 	if [ -s "$T/diff.txt" ]; then
-		c=$(wc -l < "$T/diff.txt"); n=$((n + c))
+		c=$(wc -l < "$T/diff.txt" | tr -d " "); n=$((n + c))
 		say "### Paquets mis à jour sur Alpine $ALPINE_BRANCH ($c)"
 		say ""
 		say "Par rapport $REF. Un nouveau build les embarque automatiquement."

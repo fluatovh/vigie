@@ -4,6 +4,6 @@ ALPINE_BRANCH     := v3.24
 ALPINE_MIRROR     := https://dl-cdn.alpinelinux.org/alpine
 KERNEL_FLAVOR     := virt
 # Paquet noyau Alpine (fournit vmlinuz, modules du modloop et base de l'initramfs mkinitfs)
-LINUX_PKG_VERSION := 6.18.66-r0
-GO_IMAGE          := golang:1.27.4-alpine3.24
+LINUX_PKG_VERSION := 6.18.67-r0
+GO_IMAGE          := golang:1.27.5-alpine3.24
 GOVC_VERSION      := 0.56.2
