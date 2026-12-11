@@ -1,5 +1,16 @@
 # Notes de version
 
+## v1.2.2 — 11/12/2026
+
+Mise à jour de sécurité, sans changement de fonction.
+
+- **Noyau** `linux-virt` 6.18.67 et derniers paquets d'Alpine 3.24 (apk-tools 3.0.12, libffi 3.8.3,
+  mdev-conf 4.10-r1).
+- **Go 1.27.5** (correctifs de la bibliothèque standard).
+- Dépendances : golang.org/x/crypto 0.61.0, golang.org/x/net 0.65.0, golang.org/x/sys 0.51.0.
+- Release : sigstore/cosign-installer 4.1.4.
+- `scripts/alpine-updates.sh` : nombre de paquets mal affiché sous macOS.
+
 ## v1.2.1 — 01/12/2026
 
 - **Noyau à jour à chaque build** : le paquet `linux-virt` restait en cache à sa première version
