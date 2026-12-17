@@ -170,13 +170,27 @@ func (h *harness) typeText(s string) {
 
 func (h *harness) screen() string { return h.a.Scr.String() }
 
+// want attend (5 s au plus) que l'écran contienne tous les textes : les actions de fond (adoption du
+// disque, écriture de la signature) peuvent dépasser la fenêtre de 150 ms de settle sur une machine lente.
 func (h *harness) want(subs ...string) {
 	h.t.Helper()
-	sc := h.screen()
-	for _, s := range subs {
-		if !strings.Contains(sc, s) {
-			h.t.Fatalf("absent de l'écran : %q\n%s", s, sc)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		sc := h.screen()
+		missing := ""
+		for _, s := range subs {
+			if !strings.Contains(sc, s) {
+				missing = s
+				break
+			}
 		}
+		if missing == "" {
+			return
+		}
+		if time.Now().After(deadline) {
+			h.t.Fatalf("absent de l'écran : %q\n%s", missing, sc)
+		}
+		h.settle()
 	}
 }
 

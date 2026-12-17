@@ -14,12 +14,15 @@ ALPINE_VERSION=$(mk ALPINE_VERSION); ALPINE_BRANCH=$(mk ALPINE_BRANCH); MIRROR=$
 GO_IMAGE=$(mk GO_IMAGE); GO_VERSION=$(echo "$GO_IMAGE" | sed 's/^golang:\([0-9.]*\)-.*/\1/')
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 get() { curl -fsSL --retry 3 -m 60 "$@"; }
+# API GitHub : authentifiée quand GH_TOKEN existe (workflow) ; sans jeton, la limite de 60 requêtes/h par
+# IP est souvent déjà atteinte sur les runners partagés (403 le 15/12/2026).
+gh_api() { if [ -n "${GH_TOKEN:-}" ]; then get -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; else get "$@"; fi; }
 
 # liste des paquets de référence
 PKGS=${1:-}
 REF="au fichier $PKGS"; REFN="fichier $PKGS"
 if [ -z "$PKGS" ]; then
-	rel=$(get "https://api.github.com/repos/$REPO/releases/latest")
+	rel=$(gh_api "https://api.github.com/repos/$REPO/releases/latest")
 	tag=$(echo "$rel" | jq -r .tag_name)
 	url=$(echo "$rel" | jq -r '.assets[] | select(.name | endswith("-packages.txt")) | .browser_download_url' | head -n1)
 	REF="à la release $tag"; REFN="release $tag"

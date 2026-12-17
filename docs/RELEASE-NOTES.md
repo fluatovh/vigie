@@ -1,15 +1,23 @@
 # Notes de version
 
-## v1.2.2 — 11/12/2026
+## v1.2.2 — 17/12/2026
 
 Mise à jour de sécurité, sans changement de fonction.
 
-- **Noyau** `linux-virt` 6.18.67 et derniers paquets d'Alpine 3.24 (apk-tools 3.0.12, libffi 3.8.3,
-  mdev-conf 4.10-r1).
+- **Noyau** `linux-virt` 6.18.68 et derniers paquets d'Alpine 3.24, dont **dropbear** 2026.95 (serveur
+  SSH), busybox et ssl_client 1.37.0-r34, apk-tools 3.0.12, libffi 3.8.3, mdev-conf 4.10-r1.
 - **Go 1.27.5** (correctifs de la bibliothèque standard).
 - Dépendances : golang.org/x/crypto 0.61.0, golang.org/x/net 0.65.0, golang.org/x/sys 0.51.0.
 - Release : sigstore/cosign-installer 4.1.4.
-- `scripts/alpine-updates.sh` : nombre de paquets mal affiché sous macOS.
+
+### Build et CI
+- L'image Go est téléchargée avec nouvelles tentatives : une erreur 500 passagère de Docker Hub faisait
+  échouer la CI.
+- Alerte de mises à jour Alpine : l'appel à l'API GitHub est authentifié (refusé en 403 sur les runners
+  partagés, aucune issue n'était ouverte) ; nombre de paquets mal affiché sous macOS.
+- Test de la console `TestAddDiskWizard` : l'écran était vérifié avant la fin de l'adoption du disque
+  sur une machine lente (échec intermittent).
+- Scripts de QA du lab : API en HTTPS, parcours web en français.
 
 ## v1.2.1 — 01/12/2026
 
