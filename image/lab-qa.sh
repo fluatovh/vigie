@@ -9,18 +9,18 @@ set -a; . ./lab.env; set +a
 export GOVC_URL GOVC_USERNAME GOVC_PASSWORD GOVC_INSECURE GOVC_DATACENTER
 IP="${1:-$(govc vm.ip "$VIGIE_VM_NAME")}"
 PW=$(cat dist/lab-password)
-API="http://$IP/api"
+API="https://$IP/api"  # certificat auto-signé de l'appliance : -k (VIGIE_CURL_TLS pour épingler)
 H=(-H "Authorization: Bearer $PW" -H "Content-Type: application/json")
 call() { # méthode chemin [corps]
 	local m=$1 p=$2 b=${3:-}
 	local out code
-	out=$(curl -sS -m 120 -X "$m" "${H[@]}" ${b:+-d "$b"} -w '\n%{http_code}' "$API$p")
+	out=$(curl -sS ${VIGIE_CURL_TLS:--k} -m 120 -X "$m" "${H[@]}" ${b:+-d "$b"} -w '\n%{http_code}' "$API$p")
 	code=${out##*$'\n'}; out=${out%$'\n'*}
 	printf '%s %s -> HTTP %s\n' "$m" "$p" "$code" >&2
 	[ "$code" -lt 400 ] || { echo "$out" >&2; return 1; }
 	printf '%s' "$out"
 }
-echo "== sans jeton : attendu 401"; curl -s -o /dev/null -w '%{http_code}\n' "$API/vsphere/status"
+echo "== sans jeton : attendu 401"; curl -s ${VIGIE_CURL_TLS:--k} -o /dev/null -w '%{http_code}\n' "$API/vsphere/status"
 echo "== empreinte du vCenter"
 tp=$(call GET "/vsphere/thumbprint?url=$(printf '%s' "$GOVC_URL" | jq -sRr @uri)")
 echo "$tp" | jq -c '{host, sha256, subject, self_signed, trusted}'
@@ -41,6 +41,6 @@ call GET "/path?datastore=$nfs" | jq -c '{nfs_server, nfs_ip, via, vmk: .vmk.dev
 echo "== privilèges"
 call GET "/privileges?datastore=$nfs" | jq -c '{user, missing}'
 echo "== santé (vsphere_connected)"
-curl -s "$API/health" | jq -c '{version, vsphere_connected}'
+curl -s ${VIGIE_CURL_TLS:--k} "$API/health" | jq -c '{version, vsphere_connected}'
 echo "== déconnexion"
 call POST /vsphere/disconnect | jq -c '{connected}'

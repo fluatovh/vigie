@@ -29,7 +29,7 @@ DOCKER_IMG  := docker run --rm -u $(UID):$(GID) -v $(CURDIR):/src -w /src \
   -e ALPINE_VERSION=$(ALPINE_VERSION) -e ALPINE_BRANCH=$(ALPINE_BRANCH) -e ALPINE_MIRROR=$(ALPINE_MIRROR) \
   -e KERNEL_FLAVOR=$(KERNEL_FLAVOR) -e LINUX_PKG_VERSION=$(LINUX_PKG_VERSION) $(BUILDER)
 
-.PHONY: all build test vet builder apk image ova iso qcow2 release size-check fmt-check ci-qemu ci-ui checksums deploy undeploy clean sync remote version
+.PHONY: all build go-image test vet builder apk image ova iso qcow2 release size-check fmt-check ci-qemu ci-ui checksums deploy undeploy clean sync remote version
 
 all: ova
 
@@ -39,15 +39,24 @@ version:
 $(DIST) $(CACHE)/go $(CACHE)/alpine:
 	mkdir -p $@
 
+# Image Go téléchargée avant usage, avec nouvelles tentatives : Docker Hub répond parfois 500 (CI du
+# 11/12/2026), ce qui faisait échouer `docker run` à la première erreur.
+go-image:
+	@if ! docker image inspect $(GO_IMAGE) >/dev/null 2>&1; then \
+	  for i in 1 2 3 4 5; do \
+	    docker pull -q $(GO_IMAGE) && exit 0; echo "docker pull $(GO_IMAGE) : échec $$i/5, nouvel essai dans 20 s"; sleep 20; \
+	  done; exit 1; \
+	fi
+
 build: $(DIST)/vigie
-$(DIST)/vigie: $(GO_SRC) $(wildcard version.env) | $(DIST) $(CACHE)/go
+$(DIST)/vigie: $(GO_SRC) $(wildcard version.env) | $(DIST) $(CACHE)/go go-image
 	$(DOCKER_GO) go build -ldflags "$(LDFLAGS)" -o $@ ./cmd/vigie
 	@ls -l $@
 
-test: | $(CACHE)/go
+test: | $(CACHE)/go go-image
 	$(DOCKER_GO) go test ./...
 
-vet: | $(CACHE)/go
+vet: | $(CACHE)/go go-image
 	$(DOCKER_GO) go vet ./...
 
 builder:
@@ -81,7 +90,7 @@ release: image ## les trois formats : OVA, ISO, qcow2
 size-check:
 	image/size-check.sh
 
-fmt-check: | $(CACHE)/go ## code Go formaté (gofmt)
+fmt-check: | $(CACHE)/go go-image ## code Go formaté (gofmt)
 	$(DOCKER_GO) sh -c 'f=$$(gofmt -l cmd internal web); [ -z "$$f" ] || { echo "non formaté : $$f"; exit 1; }'
 
 ci-qemu: ## boot des formats sous QEMU (ISO BIOS/UEFI, qcow2 NoCloud/config-drive) ; QEMU_ACCEL=kvm si dispo

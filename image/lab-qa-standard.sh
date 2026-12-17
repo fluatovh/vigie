@@ -9,10 +9,10 @@ set -a; . ./lab.env; set +a
 export GOVC_URL GOVC_USERNAME GOVC_PASSWORD GOVC_INSECURE GOVC_DATACENTER
 IP="${1:-$(govc vm.ip "$VIGIE_VM_NAME")}"; SIZE="${2:-4}"
 PW=$(cat dist/lab-password)
-API="http://$IP/api"
+API="https://$IP/api"  # certificat auto-signé de l'appliance : -k (VIGIE_CURL_TLS pour épingler)
 H=(-H "Authorization: Bearer $PW" -H "Content-Type: application/json")
 call() { local m=$1 p=$2 b=${3:-}; local out code
-	out=$(curl -sS -m 3600 -X "$m" "${H[@]}" ${b:+-d "$b"} -w '\n%{http_code}' "$API$p"); code=${out##*$'\n'}; out=${out%$'\n'*}
+	out=$(curl -sS ${VIGIE_CURL_TLS:--k} -m 3600 -X "$m" "${H[@]}" ${b:+-d "$b"} -w '\n%{http_code}' "$API$p"); code=${out##*$'\n'}; out=${out%$'\n'*}
 	printf '%s %s -> HTTP %s\n' "$m" "$p" "$code" >&2; [ "$code" -lt 400 ] || { echo "$out" >&2; return 1; }; printf '%s' "$out"; }
 sha=$(call GET "/vsphere/thumbprint?url=$(printf '%s' "$GOVC_URL" | jq -sRr @uri)" | jq -r .sha256)
 call POST /vsphere/connect "$(jq -nc --arg u "$GOVC_URL" --arg n "$GOVC_USERNAME" --arg p "$GOVC_PASSWORD" --arg t "$sha" '{url:$u,username:$n,password:$p,thumbprint:$t}')" >/dev/null

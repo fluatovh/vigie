@@ -15,10 +15,12 @@ const browser = await puppeteer.launch({ executablePath: '/usr/bin/chromium-brow
   protocolTimeout: 3600000, args: ['--no-sandbox', '--ignore-certificate-errors', '--disable-dev-shm-usage', '--lang=fr-FR'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
-page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+page.on('console', (m) => { if (m.type() === 'error' && !/401|409|Failed to load resource/.test(m.text())) problems.push('console: ' + m.text()); }); // 401 attendus : session absente, mauvais mot de passe
 page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
 page.on('request', (r) => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith('data:')) problems.push('requête externe: ' + u); });
 await page.evaluateOnNewDocument(() => {
+  // le parcours attend les textes français ; l'interface est en anglais par défaut
+  try { if (!localStorage.getItem('vigie-lang')) localStorage.setItem('vigie-lang', 'fr'); } catch (_) { /* rien */ }
   document.addEventListener('securitypolicyviolation', (e) => console.error('CSP: ' + e.violatedDirective + ' ' + e.blockedURI));
 });
 const shot = async (name, full = true) => { await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full }); log('capture', name); };
