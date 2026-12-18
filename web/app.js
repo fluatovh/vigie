@@ -290,7 +290,7 @@
     const cs = getComputedStyle(document.documentElement);
     const opts = { width: Math.max(300, box.clientWidth || 800), height: 200, scales: { x: { time: false } },
       axes: [{ label: 's', stroke: cs.getPropertyValue('--muted') }, { label: 'Mo/s', stroke: cs.getPropertyValue('--muted') }],
-      series: [{}, { label: 'écriture (Mo/s)', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }, { label: 'lecture (Mo/s)', stroke: cs.getPropertyValue('--s2').trim(), width: 2 },
+      series: [{ label: 'temps (s)' }, { label: 'écriture (Mo/s)', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }, { label: 'lecture (Mo/s)', stroke: cs.getPropertyValue('--s2').trim(), width: 2 },
         { label: 'aléatoire (IO/s)', stroke: cs.getPropertyValue('--muted').trim(), width: 1.5, scale: 'iops' }] };
     opts.scales.iops = { auto: true };
     opts.axes.push({ scale: 'iops', side: 1, label: 'IO/s', stroke: cs.getPropertyValue('--muted'), grid: { show: false } });
@@ -464,7 +464,7 @@
       const cs = getComputedStyle(document.documentElement);
       new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 220, scales: { x: { time: false, range: [-0.5, c.hosts.length - 0.5] }, y: { range: (u, mn, mx) => [0, mx * 1.1] } },
         axes: [{ stroke: cs.getPropertyValue('--muted'), values: (u, vals) => vals.map((v) => (c.hosts[v] ? c.hosts[v].host : '')), incrs: [1] }, { label: 'Mo/s (médianes)', stroke: cs.getPropertyValue('--muted') }],
-        series: [{}, { label: 'écriture', fill: cs.getPropertyValue('--s1').trim() + 'aa', stroke: cs.getPropertyValue('--s1').trim(), paths: uPlot.paths.bars({ size: [0.35], align: -1 }), points: { show: false } },
+        series: [{ label: 'hôte' }, { label: 'écriture', fill: cs.getPropertyValue('--s1').trim() + 'aa', stroke: cs.getPropertyValue('--s1').trim(), paths: uPlot.paths.bars({ size: [0.35], align: -1 }), points: { show: false } },
           { label: 'lecture', fill: cs.getPropertyValue('--s2').trim() + 'aa', stroke: cs.getPropertyValue('--s2').trim(), paths: uPlot.paths.bars({ size: [0.35], align: 1 }), points: { show: false } }] },
         [c.hosts.map((_, i) => i), c.hosts.map((h) => h.write_mbps_median), c.hosts.map((h) => h.read_mbps_median)], box);
     });
@@ -493,7 +493,7 @@
     const colors = [cs.getPropertyValue('--s1').trim(), cs.getPropertyValue('--s2').trim()];
     new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 220, scales: { x: { time: false } },
       axes: [{ label: 's', stroke: cs.getPropertyValue('--muted') }, { label: 'Mo/s (à la seconde)', stroke: cs.getPropertyValue('--muted') }],
-      series: [{}, ...list.map((it, i) => ({ label: it.label, stroke: colors[i % 2], width: 1.5 }))] }, [xs, ...ys], box);
+      series: [{ label: 'échantillon' }, ...list.map((it, i) => ({ label: it.label, stroke: colors[i % 2], width: 1.5 }))] }, [xs, ...ys], box);
   }
 
 
@@ -534,7 +534,7 @@
     const data = [[], []]; const rtts = [];
     const plot = new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 180, scales: { x: { time: false } },
       axes: [{ label: 'n° du ping', stroke: cs.getPropertyValue('--muted'), incrs: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000] }, { label: 'RTT (ms)', stroke: cs.getPropertyValue('--muted') }],
-      series: [{}, { label: 'RTT', stroke: cs.getPropertyValue('--s1').trim(), width: 1.5, points: { size: 5 } }] }, data, box);
+      series: [{ label: 'écho' }, { label: 'RTT', stroke: cs.getPropertyValue('--s1').trim(), width: 1.5, points: { size: 5 } }] }, data, box);
     let info = null, ended = false;
     const render = () => {
       const st = pingStats(rtts); clear(tiles);
@@ -630,7 +630,7 @@
     const smoke = cs.getPropertyValue('--muted').trim();
     new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 260, scales: { loss: { range: [0, 100] } },
       axes: [{ stroke: cs.getPropertyValue('--muted') }, { label: 'RTT (ms)', stroke: cs.getPropertyValue('--muted') }, { scale: 'loss', side: 1, label: 'perte %', stroke: cs.getPropertyValue('--alert'), grid: { show: false } }],
-      series: [{}, { label: 'p10', stroke: 'transparent', points: { show: false } }, { label: 'p25', stroke: 'transparent', points: { show: false } },
+      series: [{ label: 'heure' }, { label: 'p10', stroke: 'transparent', points: { show: false } }, { label: 'p25', stroke: 'transparent', points: { show: false } },
         { label: 'médiane', stroke: cs.getPropertyValue('--s1').trim(), width: 2, points: { show: false } },
         { label: 'p75', stroke: 'transparent', points: { show: false } }, { label: 'p90', stroke: 'transparent', points: { show: false } },
         { label: 'perte %', scale: 'loss', stroke: cs.getPropertyValue('--alert').trim(), fill: cs.getPropertyValue('--alert').trim() + '55', width: 0, paths: uPlot.paths.bars({ size: [0.9, 6] }), points: { show: false } }],
@@ -700,7 +700,7 @@
     const d = [[], [], []];
     ipLive = new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 200, scales: { x: { time: false }, rt: { auto: true } },
       axes: [{ label: 's', stroke: cs.getPropertyValue('--muted') }, { label: 'Mbit/s', stroke: cs.getPropertyValue('--muted') }, { scale: 'rt', side: 1, label: 'retransmissions', stroke: cs.getPropertyValue('--warn'), grid: { show: false } }],
-      series: [{}, { label: 'débit', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }, { label: 'retransmissions', scale: 'rt', stroke: cs.getPropertyValue('--warn').trim(), width: 1 }] }, d, box);
+      series: [{ label: 'temps (s)' }, { label: 'débit', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }, { label: 'retransmissions', scale: 'rt', stroke: cs.getPropertyValue('--warn').trim(), width: 1 }] }, d, box);
     const es = new EventSource('/api/jobs/' + encodeURIComponent(id) + '/events');
     es.addEventListener('progress', (m) => { const e = JSON.parse(m.data); $('ip-bar').style.width = e.progress + '%'; $('ip-pct').textContent = e.step; });
     es.addEventListener('iperf', (m) => { const iv = JSON.parse(m.data).data; d[0].push(iv.end); d[1].push(iv.mbps); d[2].push(iv.retransmits); ipLive.setData(d); });
@@ -727,7 +727,7 @@
       const cs = getComputedStyle(document.documentElement);
       requestAnimationFrame(() => new uPlot({ width: Math.max(300, box.clientWidth || 800), height: 200, scales: { x: { time: false } },
         axes: [{ label: 's', stroke: cs.getPropertyValue('--muted') }, { label: 'Mbit/s', stroke: cs.getPropertyValue('--muted') }],
-        series: [{}, { label: 'débit', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }] }, [r.intervals.map((i) => i.end), r.intervals.map((i) => i.mbps)], box));
+        series: [{ label: 'temps (s)' }, { label: 'débit', stroke: cs.getPropertyValue('--s1').trim(), width: 2 }] }, [r.intervals.map((i) => i.end), r.intervals.map((i) => i.mbps)], box));
     }
   }
 
@@ -769,7 +769,7 @@
       const links = ok ? el('span', { class: 'reportbar' }, el('a', { class: 'btn', href: reportURL(j.id), target: '_blank', rel: 'noopener', text: 'Ouvrir', onclick: (ev) => ev.stopPropagation() }),
         el('a', { class: 'btn', href: reportURL(j.id, true), text: 'HTML', onclick: (ev) => ev.stopPropagation() })) : null;
       const tr = el('tr', { class: 'click' }, el('td', {}, cb), el('td', { text: dt(j.created) }), el('td', { text: j.profile }), el('td', { text: j.state + (j.error ? ' — ' + j.error : '') }),
-        el('td', { text: [sm.host, sm.datastore].filter(Boolean).join(' · ') }), el('td', {}, sm.level ? pill(sm.level) : null), el('td', { class: 'small', text: sm.text || '' }),
+        el('td', { text: [sm.host && T(sm.host), sm.datastore].filter(Boolean).join(' · ') }), el('td', {}, sm.level ? pill(sm.level) : null), el('td', { class: 'small', text: sm.text || '' }),
         el('td', {}, links), el('td', { text: j.by === 'schedule' ? 'planificateur' : (j.by || '') }));
       tr.addEventListener('click', async () => {
         const full = await api('GET', '/jobs/' + encodeURIComponent(j.id));
@@ -943,7 +943,7 @@
     const mk = (title, unit, data, series, log) => {
       const c = el('div', { class: 'chart' }); box.append(el('h3', { text: title }), c);
       requestAnimationFrame(() => new uPlot({ width: Math.max(300, c.clientWidth || 800), height: 220, scales: log ? { y: { distr: 3 } } : {},
-        axes: [{}, { label: unit }], series: [{}, ...series] }, [xs, ...data], c));
+        axes: [{}, { label: unit }], series: [{ label: 'date' }, ...series] }, [xs, ...data], c));
     };
     mk('Débit séquentiel (1 Mio QD4)', 'Mo/s', [pts.map((p) => p.write_mbps), pts.map((p) => p.read_mbps)],
       [{ label: 'écriture', stroke: col.w, width: 1.5, points: dot }, { label: 'lecture', stroke: col.r, width: 1.5, points: dot }]);
