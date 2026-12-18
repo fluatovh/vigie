@@ -11,6 +11,7 @@ export GOVC_URL GOVC_USERNAME GOVC_PASSWORD GOVC_INSECURE GOVC_DATACENTER
 IP="${1:-$(govc vm.ip "$VIGIE_VM_NAME")}"
 [ -f docs-redact.json ] || { echo "docs-redact.json manquant : rien ne serait masqué"; exit 1; }
 docker build -q -t vigie-ui-qa test/ui >/dev/null
+docker image prune -f --filter label=vigie=ui-qa >/dev/null # ancienne image orpheline (1,1 Go)
 rm -rf dist/docs-shots; mkdir -p dist/docs-shots
 docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/dist/docs-shots:/out" --entrypoint node \
 	-e VIGIE_URL="https://$IP/" -e VIGIE_PASSWORD="$(cat dist/lab-password)" \

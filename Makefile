@@ -61,6 +61,8 @@ vet: | $(CACHE)/go go-image
 
 builder:
 	docker build -q --pull --no-cache -f image/Dockerfile.build --build-arg ALPINE_VERSION=$(ALPINE_VERSION) -t $(BUILDER) image/
+	@# reconstruit sans cache à chaque build : l'image précédente devient orpheline (357 Mo), on la retire
+	@docker image prune -f --filter label=vigie=builder >/dev/null
 
 apk: build builder | $(CACHE)/alpine
 	$(DOCKER_IMG) image/build-apk.sh
