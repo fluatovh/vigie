@@ -257,7 +257,9 @@ All versions live in `image/versions.mk`.
 2. Check that every package in `image/overlay/etc/apk/world` still exists under the same name.
 3. Check that the kernel modules listed in `image/modloop-keep` (vmxnet3, virtio, ext4…) and in
    `image/mkinitfs/vigie.modules` still exist under the same path. A missing storage or network
-   driver breaks the boot or the network, which `make ci-qemu` catches.
+   driver breaks the boot or the network, which `make ci-qemu` catches. A new kernel can also move
+   a built-in option into a module: with 3.25 (kernel 7.3), `nls_ascii` had to be added to both
+   lists, or the FAT boot partition would not mount.
 
 **Then, in both cases:**
 
