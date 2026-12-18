@@ -1,6 +1,8 @@
 # Conteneur d'assemblage de l'image vigie. Tout s'exécute sans privilège (uid de l'appelant).
-ARG ALPINE_VERSION=3.24.4
+ARG ALPINE_VERSION=3.25.1
 FROM alpine:${ALPINE_VERSION}
+# étiquette : les anciennes images orphelines sont supprimées après chaque reconstruction (Makefile)
+LABEL vigie=builder
 # apk upgrade : l'initramfs est construit avec les outils de ce conteneur (busybox, musl…) ; ils
 # prennent les derniers correctifs de la branche à chaque build (Makefile : --pull --no-cache).
 RUN apk upgrade --no-cache && apk add --no-cache \
