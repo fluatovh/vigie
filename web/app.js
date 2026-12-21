@@ -768,7 +768,7 @@
       }
       const links = ok ? el('span', { class: 'reportbar' }, el('a', { class: 'btn', href: reportURL(j.id), target: '_blank', rel: 'noopener', text: 'Ouvrir', onclick: (ev) => ev.stopPropagation() }),
         el('a', { class: 'btn', href: reportURL(j.id, true), text: 'HTML', onclick: (ev) => ev.stopPropagation() })) : null;
-      const tr = el('tr', { class: 'click' }, el('td', {}, cb), el('td', { text: dt(j.created) }), el('td', { text: j.profile }), el('td', { text: j.state + (j.error ? ' — ' + j.error : '') }),
+      const tr = el('tr', { class: 'click' }, el('td', {}, cb), el('td', { text: dt(j.created) }), el('td', { text: j.profile }), el('td', { text: T(j.state) + (j.error ? ' — ' + T(j.error) : '') }),
         el('td', { text: [sm.host && T(sm.host), sm.datastore].filter(Boolean).join(' · ') }), el('td', {}, sm.level ? pill(sm.level) : null), el('td', { class: 'small', text: sm.text || '' }),
         el('td', {}, links), el('td', { text: j.by === 'schedule' ? 'planificateur' : (j.by || '') }));
       tr.addEventListener('click', async () => {
