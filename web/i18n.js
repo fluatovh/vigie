@@ -18,6 +18,7 @@
   const patterns = [];
   const cache = new Map();
   const missing = new Set();
+  const outs = new Set(); // textes déjà dans la langue affichée : pas « manquants » s'ils repassent
   window.__i18nMissing = missing;
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -30,6 +31,7 @@
       if (!verbRe.test(f[0].replace(/%%/g, ''))) {
         verbRe.lastIndex = 0;
         exact.set(f[0].replace(/%%/g, '%'), f.map((x) => x.replace(/%%/g, '%')));
+        outs.add(f[col].replace(/%%/g, '%'));
         continue;
       }
       verbRe.lastIndex = 0;
@@ -92,7 +94,7 @@
       out = lookup(t, depth);
       if (out !== null) { const i = s.indexOf(t); return s.slice(0, i) + out + s.slice(i + t.length); }
     }
-    if (depth === 0 && /[A-Za-zÀ-ÿ]{2}/.test(s)) missing.add(s);
+    if (depth === 0 && /[A-Za-zÀ-ÿ]{2}/.test(s) && !outs.has(s)) missing.add(s);
     return s;
   }
   // T : traduction d'un texte source (français).

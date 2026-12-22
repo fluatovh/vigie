@@ -1,5 +1,30 @@
 # Notes de version
 
+## v1.3.0 — 22/12/2026
+
+Passage à **Alpine 3.25**.
+
+- **Alpine 3.25.1** et **noyau `linux-virt` 7.3.10** (6.18 jusqu'ici), busybox 1.38.0, musl 1.2.6,
+  OpenSSL 3.5.10, iperf3 3.22.1. Go 1.27.5 compilé sur `golang:1.27.5-alpine3.25`.
+- **Démarrage** : le module `nls_ascii` est ajouté à l'initramfs et au modloop. Sous le noyau 7.3, la
+  partition de démarrage FAT ne se montait plus sans lui (« IO charset ascii not found »), ce qui
+  bloquait le démarrage du qcow2 et de l'OVA.
+- OVA : 45,9 Mo (+0,86 Mo, surtout le noyau).
+- **Job de stockage à 256 Mo** : quand le noyau tue le processus de mesure faute de mémoire, le job
+  échoue avec un message explicite (« probablement faute de mémoire : passez la VM à 384 Mo ») au lieu
+  de « worker terminé anormalement : signal: killed ».
+
+### Interface
+- Traductions de la tournée vMotion, de l'historique et des graphiques : légendes des courbes, axes
+  et infobulles (« temps (s) », « échantillon », « écho »…), nom de l'hôte dans le résumé, état et erreur des jobs
+  dans l'historique. Le résumé d'un job sans mesure n'affiche plus « Hôte , datastore . ».
+
+### Build et QA
+- `lab-qa-i18n` échoue s'il reste du texte français affiché dans une autre langue.
+- Les images Docker de build et de QA remplacées sont supprimées à chaque build (elles remplissaient
+  le disque de la machine de build).
+- Scripts de QA obsolètes retirés (`lab-qa-testdisk`, `lab-qa-bench`, `lab-qa-standard`).
+
 ## v1.2.2 — 17/12/2026
 
 Mise à jour de sécurité, sans changement de fonction.

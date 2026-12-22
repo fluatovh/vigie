@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -99,6 +100,8 @@ func (r *Runner) Run(ctx context.Context, req Request, onEvent func(Event)) (*Re
 		rep.Error = werr
 	case ctx.Err() != nil:
 		rep.Error = "annulé"
+	case waitErr != nil && !rep.Finished && killed(waitErr):
+		rep.Error = ErrWorkerKilled
 	case waitErr != nil && !rep.Finished:
 		rep.Error = fmt.Sprintf("worker terminé anormalement : %v", waitErr)
 	}
@@ -106,6 +109,19 @@ func (r *Runner) Run(ctx context.Context, req Request, onEvent func(Event)) (*Re
 		return rep, errors.New(rep.Error)
 	}
 	return rep, nil
+}
+
+// ErrWorkerKilled : worker tué par SIGKILL sans annulation de notre part, presque toujours par le
+// noyau faute de mémoire (OOM), typiquement sur une appliance à 256 Mo.
+const ErrWorkerKilled = "worker tué par le système (SIGKILL), probablement faute de mémoire : passez la VM à 384 Mo ou plus"
+
+func killed(err error) bool {
+	var ee *exec.ExitError
+	if !errors.As(err, &ee) {
+		return false
+	}
+	ws, ok := ee.Sys().(syscall.WaitStatus)
+	return ok && ws.Signaled() && ws.Signal() == syscall.SIGKILL
 }
 
 func truncate(s string, n int) string {

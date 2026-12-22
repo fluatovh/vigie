@@ -47,3 +47,8 @@ ipmitool (+3,8 Mo, demande utilisateur), simpledrm/drm pour la console UEFI (+0,
 Phases 9, 10 et 11 (24/11/2026) : surveillance continue, esxcli et CDP/LLDP (cli/esx de govmomi déjà
 présent), aucune nouvelle dépendance : binaire 17,9 → 18,0 Mo. **Taille finale : OVA 45,1 Mo, ISO
 50,3 Mo, qcow2 45,3 Mo** (plafond 100 Mo ; budget apks 24 Mo, binaire 25 Mo).
+
+Alpine 3.25 (17/12/2026, v1.3) : Alpine 3.25.1, noyau `linux-virt` 7.3.10-r0 (6.18.68 en 3.24) :
+noyau 13,5 Mo (budget 14 : marge de 0,5 Mo), initramfs 7,0 Mo, modloop 2,3 Mo (47 modules, `nls_ascii`
+ajouté : le noyau 7.3 monte la FAT en `iocharset=ascii` par défaut, sans ce module le disque ne démarrait
+plus), apks 22,7 Mo, binaire 18,1 Mo. **OVA 45,9 Mo** (+0,86 Mo), ISO 50,3 Mo, qcow2 46,2 Mo.

@@ -95,3 +95,9 @@ const missing = await page.evaluate(() => [...(window.__i18nMissing || [])].sort
 writeFileSync(`${OUT}/missing-${LANG}.txt`, missing.join('\n') + '\n');
 log(`${missing.length} texte(s) sans traduction en ${LANG} ; erreurs JS : ${errors.length}`, errors.join(' | '));
 await browser.close();
+// échec si du français reste affiché (même heuristique que ci.mjs) ; les noms (paquets, datastores,
+// jetons) et les valeurs restent dans missing-<langue>.txt sans faire échouer
+const frWord = /\b(le|la|les|du|une?|et|ou|pour|avec|sans|dans|sur|par|est|sont|aucun|aucune)\b|[éèêàùçô]/i;
+const fr = LANG === 'fr' ? [] : missing.filter((s) => frWord.test(s));
+if (fr.length) log(`ÉCHEC : ${fr.length} texte(s) en français en ${LANG} :\n  ` + fr.join('\n  '));
+process.exit(fr.length || errors.length ? 1 : 0);

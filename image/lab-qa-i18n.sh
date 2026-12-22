@@ -8,6 +8,7 @@ set -a; . ./lab.env; set +a
 export GOVC_URL GOVC_USERNAME GOVC_PASSWORD GOVC_INSECURE GOVC_DATACENTER
 IP="${1:-$(govc vm.ip "$VIGIE_VM_NAME")}"
 docker build -q -t vigie-ui-qa test/ui >/dev/null
+docker image prune -f --filter label=vigie=ui-qa >/dev/null # ancienne image orpheline (1,1 Go)
 mkdir -p dist/i18n-qa
 docker run --rm --network host -u "$(id -u):$(id -g)" -v "$PWD/dist/i18n-qa:/out" --entrypoint node \
 	-e VIGIE_URL="https://$IP/" -e VIGIE_PASSWORD="$(cat dist/lab-password)" -e LANG_UI="${LANG_UI:-de}" \

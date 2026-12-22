@@ -1,6 +1,7 @@
 vmxnet3
 ext4
 vfat
+nls_ascii
 nls_cp437
 nls_iso8859-1
 nls_utf8

@@ -18,6 +18,7 @@ for i in $(seq 1 60); do
 done
 [ -n "$PW" ] || { echo "mot de passe introuvable sur la console série"; tail -40 "$R/serial.log"; exit 1; }
 docker build -q -t vigie-ui-qa test/ui >/dev/null
+docker image prune -f --filter label=vigie=ui-qa >/dev/null # ancienne image orpheline (1,1 Go)
 # HOME inscriptible : l'uid du runner n'existe pas dans l'image, et Chromium (crashpad) refuse de
 # démarrer sans répertoire personnel.
 docker run --rm --network host -u "$(id -u):$(id -g)" -v "$PWD/$R:/out" --entrypoint node -e HOME=/tmp \
