@@ -1,6 +1,6 @@
 # Notes de version
 
-## v1.3.0 — 18/12/2026
+## v1.3.0 — 22/12/2026
 
 Passage à **Alpine 3.25**.
 
