@@ -1278,3 +1278,4 @@ temps (s)	time (s)	tiempo (s)	tempo (s)	czas (s)	Zeit (s)
 heure	time	hora	ora	godzina	Uhrzeit
 date	date	fecha	data	data	Datum
 hôte	host	host	host	host	Host
+worker tué par le système (SIGKILL), probablement faute de mémoire : passez la VM à 384 Mo ou plus	worker killed by the system (SIGKILL), most likely out of memory: give the VM 384 MB or more	worker detenido por el sistema (SIGKILL), probablemente por falta de memoria: asigne 384 MB o más a la VM	worker terminato dal sistema (SIGKILL), probabilmente per memoria insufficiente: assegnare alla VM 384 MB o più	worker zabity przez system (SIGKILL), prawdopodobnie z braku pamięci: przydziel maszynie wirtualnej 384 MB lub więcej	Worker vom System beendet (SIGKILL), vermutlich Speichermangel: der VM 384 MB oder mehr zuweisen

@@ -351,7 +351,7 @@
   function renderStandard(root, job) {
     const res = job.result, sum = res.summary, runs = res.runs || [];
     root.append(el('div', { class: 'verdict lvl-' + sum.level }, el('span', { class: 'lvl', text: sum.level }),
-      el('span', { text: 'Hôte ' + sum.host + ', datastore ' + sum.datastore + (sum.repetitions > 1 ? ', médiane de ' + sum.repetitions + ' répétitions' : '') + '. ' + (sum.triggered && sum.triggered.length ? sum.triggered.map((x) => T(x)).join(' · ') : 'Aucun indicateur déclenché.') })));
+      el('span', { text: (sum.host ? 'Hôte ' + sum.host + ', datastore ' + sum.datastore + (sum.repetitions > 1 ? ', médiane de ' + sum.repetitions + ' répétitions' : '') + '. ' : '') + (sum.triggered && sum.triggered.length ? sum.triggered.map((x) => T(x)).join(' · ') : 'Aucun indicateur déclenché.') })));
     root.append(el('div', { class: 'tiles' }, tile(mbps(sum.write_mbps_median), 'écriture séquentielle'), tile(mbps(sum.read_mbps_median), 'lecture séquentielle'),
       tile(ms(sum.write_p99_ms_median), 'latence p99 en écriture'), tile(sum.tx_ratio_median ? nf3.format(sum.tx_ratio_median) : 'n/d', 'ratio TX/écrit corrigé')));
     root.append(el('p', { class: 'profile small', text: 'Profil écriture : ' + sum.write_profile }), el('p', { class: 'profile small', text: 'Profil lecture : ' + sum.read_profile }));
